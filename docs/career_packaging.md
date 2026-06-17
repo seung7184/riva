@@ -2,23 +2,23 @@
 
 ## Public-safety note
 
-RIVA is a synthetic educational simulator. It uses simplified formulas, is not investment advice, is not a bank production model, and is not based on employer data, confidential information, or proprietary assumptions.
+RIVA is a synthetic educational simulator. Formulas are simplified. It is not investment advice, not lending advice, not a bank production model, not based on real bank data, not based on employer data, not based on proprietary assumptions, and outputs are illustrative rather than decisioning tools.
 
 ## Positioning statement
 
-RIVA is a compact, open-source learning lab for explaining simplified RAROC pricing mechanics, data-quality caveats, and scenario communication using only synthetic data.
+RIVA is a compact, public-safe learning lab for explaining simplified RAROC, product economics, pricing decomposition, data-quality caveats, scenario communication, and flowchart-based methodology using only synthetic data.
 
 ## CV bullet
 
-Built a synthetic, open-source RAROC pricing simulator in Python and Streamlit with data-quality checks, scenario analysis, and auto-generated steering memos to demonstrate AI-assisted development and risk-pricing communication on non-proprietary data.
+Built a synthetic, public-safe RAROC and price-calibration learning lab in Python and Streamlit, covering product economics, funding and operating cost, expected loss, capital required, pricing decomposition, scenario analysis, data-quality checks, flowchart-based explanation, and auto-generated stakeholder memos on non-proprietary data.
 
 ## Interview story
 
-The project started from a need to make risk-pricing concepts easier to explain without relying on any real business data. I kept the scope intentionally small: synthetic portfolio generation, simplified RAROC formulas, three transparent scenarios, data-quality checks, and a short memo generator. The result shows how analytical outputs can be translated into an educational steering narrative while keeping confidentiality boundaries clear.
+The project turns a complex risk-pricing learning topic into a public-safe synthetic simulator. It shows how portfolio records flow from data quality through product economics, RAROC calculation, pricing decomposition, scenario simulation, before/after comparison, memo generation, and monitoring questions. The value is in clear communication and safe methodology packaging, not in claiming production realism.
 
 ## LinkedIn post draft
 
-I built RIVA, a small synthetic risk-pricing learning lab in Python and Streamlit. It generates an invented portfolio, calculates simplified RAROC, compares a few scenario shocks, flags basic data-quality issues, and drafts a generic stakeholder memo. The project is intentionally public-safe: no real bank data, no employer data, no proprietary assumptions, and no production-model claims. The goal is learning and communication, not advice or real-world decisioning.
+I built RIVA, a synthetic risk-pricing learning lab in Python and Streamlit. It generates an invented portfolio, calculates simplified RAROC, decomposes required price, compares public-safe scenarios, flags data-quality issues, renders flowcharts, and drafts a generic stakeholder memo. No real bank data, employer data, proprietary assumptions, production claims, investment advice, or lending advice.
 
 ## What not to claim
 
@@ -27,3 +27,4 @@ I built RIVA, a small synthetic risk-pricing learning lab in Python and Streamli
 - Do not claim the assumptions represent any employer or institution.
 - Do not claim the outputs are investment advice or lending advice.
 - Do not claim the synthetic data reflects a real portfolio.
+- Do not claim the outputs are decisioning tools.

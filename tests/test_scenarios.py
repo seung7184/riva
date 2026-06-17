@@ -2,8 +2,11 @@ import pandas as pd
 
 from riva.raroc import calculate_raroc
 from riva.scenarios import (
+    SCENARIOS,
     apply_agriculture_margin_scenario,
     apply_cre_lgd_shock,
+    apply_ftp_funding_cost_shock,
+    apply_low_raroc_pricing_uplift,
     apply_sme_pd_shock,
     compare_scenario,
 )
@@ -60,21 +63,35 @@ def test_compare_scenario_returns_before_after_metrics():
             {
                 "client_id": "SYN-1",
                 "sector": "Agriculture",
+                "product_type": "Term Loan",
+                "outstanding": 1_000_000.0,
+                "limit": 1_000_000.0,
+                "headroom": 0.0,
                 "ead": 1_000_000.0,
+                "ead_1y": 1_000_000.0,
                 "pd": 0.02,
                 "lgd": 0.40,
                 "margin_bps": 100.0,
                 "fee_income": 0.0,
-                "capital_allocated": 100_000.0,
+                "credit_fee_bps": 0.0,
+                "commitment_fee_bps": 0.0,
+                "guarantee_fee_bps": 0.0,
+                "cross_sell_income": 0.0,
+                "ftp_bps": 50.0,
+                "operating_cost_bps": 20.0,
+                "tax_rate": 0.25,
+                "pricing_capital": 80_000.0,
+                "capital_scaling_factor": 1.25,
             }
         ]
     )
 
     comparison = compare_scenario(portfolio, apply_agriculture_margin_scenario)
 
-    assert comparison.loc["total_ead", "before"] == 1_000_000.0
-    assert comparison.loc["total_gross_income", "after"] == 12_500.0
-    assert comparison.loc["total_gross_income", "delta"] == 2_500.0
+    assert comparison.loc["total_income", "after"] == 12_500.0
+    assert comparison.loc["total_income", "delta"] == 2_500.0
+    assert comparison.loc["funding_cost", "before"] == 5_000.0
+    assert comparison.loc["operating_cost", "before"] == 2_000.0
     assert comparison.loc["below_hurdle_exposure", "before"] == 1_000_000.0
     assert comparison.loc["below_hurdle_exposure", "after"] == 1_000_000.0
 
@@ -91,6 +108,26 @@ def test_calculate_raroc_can_feed_scenario_comparison_inputs():
 
     result = calculate_raroc(portfolio)
 
-    assert {"expected_loss", "gross_income", "risk_adjusted_income", "raroc"}.issubset(
+    assert {"expected_loss", "total_income", "risk_adjusted_return", "raroc"}.issubset(
         result.columns
     )
+
+
+def test_allowed_scenarios_are_exactly_the_public_safe_set():
+    assert list(SCENARIOS) == [
+        "Agriculture +25 bps margin",
+        "SME PD +10% relative shock",
+        "CRE LGD +15% relative shock",
+        "FTP +50 bps funding-cost shock",
+        "Low-RAROC pricing uplift",
+    ]
+
+
+def test_ftp_and_low_raroc_scenarios_change_expected_fields():
+    portfolio = generate_synthetic_portfolio(rows=30, seed=22)
+
+    ftp_result = apply_ftp_funding_cost_shock(portfolio)
+    uplift_result = apply_low_raroc_pricing_uplift(portfolio)
+
+    assert (ftp_result["ftp_bps"] == portfolio["ftp_bps"] + 50.0).all()
+    assert (uplift_result["margin_bps"] >= portfolio["margin_bps"]).all()

@@ -2,49 +2,58 @@
 
 ## Public-safety note
 
-RIVA is a synthetic educational simulator. It uses simplified formulas, is not investment advice, is not a bank production model, and is not based on employer data, confidential information, or proprietary assumptions.
+RIVA is a synthetic educational simulator. Formulas are simplified. It is not investment advice, not lending advice, not a bank production model, not based on real bank data, not based on employer data, not based on proprietary assumptions, and outputs are illustrative rather than decisioning tools.
 
-## How to run the app
+## Run the app
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
 python -m streamlit run app/streamlit_app.py
 ```
 
 ## What the user sees
 
-The app opens as "RIVA — Synthetic Risk Pricing Lab" with a clear disclaimer, sidebar controls for portfolio size, seed, and scenario selection, and five tabs: Overview, RAROC, Scenarios, Data Quality, and Memo.
+The app opens as "RIVA — Synthetic Risk Pricing Lab" with a public-safety disclaimer, controls for rows, seed, scenario, product type, and sector, and ten tabs.
 
-## Overview tab
+## Overview
 
-The Overview tab shows portfolio-level totals and a sample of synthetic records.
+The overview shows exposure, income, funding cost, operating cost, expected loss, risk-adjusted return, average RAROC, and below-target exposure.
 
-## RAROC tab
+## Portfolio
 
-The RAROC tab shows simplified portfolio metrics and selected calculated fields. RAROC is calculated as risk-adjusted income divided by capital allocated.
+The portfolio tab shows the filtered synthetic records and the generated fields used by downstream calculations.
 
-## Scenarios tab
+## Product Economics
 
-The Scenarios tab compares the baseline portfolio with one selected scenario. The three available scenarios are Agriculture +25 bps margin, SME PD +10 percent relative shock, and CRE LGD +15 percent relative shock.
+This tab shows product-specific spread income, fee income, funding cost, operating cost, expected loss, risk-adjusted return, and RAROC.
 
-## Scenario interpretation
+## RAROC Variants
 
-The Agriculture scenario changes margin income for Agriculture rows only. The SME scenario increases PD for SME rows only. The CRE scenario increases LGD for CRE rows only. Each scenario is mechanical and educational.
+This tab compares ex-ante, ex-post projected, and realized illustrative RAROC views.
 
-## RAROC interpretation
+## Pricing Decomposition
 
-Higher simplified RAROC means the synthetic record or portfolio produces more risk-adjusted income per unit of allocated synthetic capital. It does not represent a real approval, pricing, or investment recommendation.
+This tab shows required price, booked price, fee-equivalent basis points, and pricing gap by row and product type.
 
-## Data-quality checks
+## Scenarios
 
-The Data Quality tab reports basic input checks such as missing PD, missing LGD, missing EAD, missing sector, out-of-range PD or LGD, negative EAD, missing margin, duplicate client identifiers, and stale source dates.
+The scenarios tab compares before/after metrics for the selected public-safe scenario and includes a sector ranking.
 
-## Memo generation
+## Data Quality
 
-The Memo tab creates a generic markdown memo from the selected scenario comparison and the data-quality summary. It is intended as a communication exercise, not a decision memo for real activity.
+The data-quality tab reports missing, inconsistent, out-of-range, stale, duplicated, or product-incomplete inputs that could distort simplified RAROC outputs.
+
+## Memo
+
+The memo tab creates a generic public-safe stakeholder memo from scenario and data-quality outputs.
+
+## Flowcharts
+
+The Flowcharts tab renders the price-calibration flow and RAROC formula flow using local Graphviz definitions.
+
+## Methodology Guide
+
+The methodology tab summarizes the public educational RAROC structure and limitations.
 
 ## Limitations
 
-RIVA uses simplified formulas, synthetic distributions, fixed scenarios, and basic pandas checks. It does not model customer behavior, governance, stress testing, validation, calibration, or production controls.
+RIVA uses synthetic data, simplified formulas, and mechanical scenarios. It does not model real customer behavior, policy governance, calibration, validation, approval decisions, production monitoring, investment advice, lending advice, or real portfolio steering.
