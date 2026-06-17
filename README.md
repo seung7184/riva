@@ -4,111 +4,89 @@
 
 App title: **RIVA — Synthetic Risk Pricing Lab**
 
-RIVA is a small public-safe learning lab for simplified risk-adjusted pricing analytics. It generates a synthetic credit portfolio, calculates simplified RAROC fields, compares a small set of scenario shocks, runs basic data-quality checks, and drafts a generic stakeholder memo.
+RIVA is a public-safe learning lab for simplified RAROC and price-calibration analytics. It generates a synthetic credit portfolio, calculates product-level economics, compares RAROC variants, decomposes required price, runs scenarios, checks data quality, renders flowcharts, and drafts a generic stakeholder memo.
 
 ## Important Disclaimer
 
-This project is a synthetic educational simulator.
+RIVA is a synthetic educational simulator. Formulas are simplified. It is not investment advice. It is not lending advice. It is not a bank production model. It is not based on real bank data. It is not based on employer data. It is not based on proprietary assumptions. Outputs are illustrative and not decisioning tools.
 
-The formulas and distributions are intentionally simplified for learning and public demonstration.
+## Why This Upgrade Exists
 
-It is not investment advice.
+The project was upgraded from a simple synthetic RAROC demo into a more detailed public-safe price-calibration learning lab. The methodology base is `docs/source_raroc_public_educational_guide.md`, summarized for RIVA in `docs/raroc_methodology_public.md`.
 
-It is not a bank production model.
+## Methodology Summary
 
-It is not based on employer data, real bank data, internal model names, employer-specific process names, confidential information, or proprietary assumptions.
-
-## Completed Scope
-
-### Phase 0: Public-Safe Retrospective
-
-- Generic retrospective in `docs/phase_0_retrospective.md`
-- Clear statement of what must never be included publicly
-- One-sentence project goal
-
-### Phase 1: Thin-Slice MVP
-
-- Synthetic portfolio generator
-- Simplified RAROC engine
-- Agriculture +25 bps margin scenario
-- Minimal Streamlit app foundation
-- README and pytest coverage
-
-### Phase 2: Practical Pain Modules
-
-- Data-quality framework in `riva/dq_checks.py`
-- Scenario simulator extension in `riva/scenarios.py`
-- Scenario comparison helper with before, after, and delta metrics
-- Stakeholder memo generator in `riva/memo_generator.py`
-- Streamlit tabs for Overview, RAROC, Scenarios, Data Quality, and Memo
-- Tests for DQ checks, scenario behavior, deterministic synthetic generation, and memo sections
-
-### Phase 3: Career Packaging / Public Demo Documentation
-
-Chosen because it has the highest learning and interview value with the least complexity.
-
-- `docs/career_packaging.md`
-- `docs/demo_walkthrough.md`
-- `prompts/codex_agent_prompt.md`
-- `prompts/code_review_prompt.md`
-
-Backlog Phase 3 options:
-
-- Databricks-style / PySpark-inspired pipeline structure
-- AI Context Tutor
-
-## Simplified Formulas
-
-Expected Loss:
+RIVA uses this simplified RAROC structure:
 
 ```text
-Expected Loss = PD x LGD x EAD
+RAROC = Risk-Adjusted Return / Capital Required
+Risk-Adjusted Return = Total Income - Funding Cost - Operating Cost - Expected Loss - Tax Cost
+Capital Required = Pricing Capital x Capital Scaling Factor
 ```
 
-Gross Income:
+Product economics include spread income, explicit fees, credit fees, commitment fees, guarantee fees, cross-sell income, FTP funding cost, operating cost, expected loss, tax, and capital required.
+
+## Product Economics
+
+- Term loans earn spread income on outstanding exposure.
+- Revolving credit lines earn spread income on outstanding and commitment fee income on headroom.
+- Guarantees are primarily fee-based through guarantee fee income on limit.
+- Funding and operating cost use a product-specific exposure base.
+
+## RAROC Variants
+
+- Ex-ante RAROC uses expected synthetic pricing inputs.
+- Ex-post projected RAROC applies updated synthetic assumptions.
+- Realized RAROC uses synthetic realized fields if present, otherwise illustrative generated realized fields.
+
+## Pricing Decomposition
+
+RIVA decomposes required price into funding, operating, risk, and capital-return components:
 
 ```text
-Gross Income = EAD x margin_bps / 10000
-```
-
-Risk-adjusted Income:
-
-```text
-Risk-adjusted Income = Gross Income + Fee Income - Expected Loss
-```
-
-RAROC:
-
-```text
-RAROC = Risk-adjusted Income / Capital Allocated
+Required Price bps = Funding Component + Operating Component + Risk Component + Capital Return Component
+Pricing Gap bps = Booked Price bps - Required Price bps
 ```
 
 ## Scenarios
 
-RIVA includes exactly three simple scenarios:
+RIVA includes exactly five public-safe scenarios:
 
 - Agriculture +25 bps margin
-- SME PD +10 percent relative shock
-- CRE LGD +15 percent relative shock
+- SME PD +10% relative shock
+- CRE LGD +15% relative shock
+- FTP +50 bps funding-cost shock
+- Low-RAROC pricing uplift
 
-These scenarios are mechanical and educational. They do not model customer behavior, approval decisions, governance, calibration, or real-world pricing actions.
+Scenario comparison includes income impact, funding cost impact, operating cost impact, expected loss impact, risk-adjusted return impact, average RAROC change, below-target exposure, and sector ranking.
 
 ## Data-Quality Checks
 
-The data-quality module reports:
+The data-quality module reports missing PD, LGD, EAD/EAD_1Y, sector, product type, FTP, operating cost, pricing capital, capital scaling factor, product-specific fees, out-of-range PD/LGD/tax/utilization, negative exposure fields, limit below outstanding, headroom mismatch, duplicate client IDs, stale source date, and invalid capital required.
 
-- Missing PD
-- Missing LGD
-- Missing EAD
-- Missing sector
-- LGD out of range
-- PD out of range
-- Negative EAD
-- Missing margin_bps
-- Duplicate client_id
-- Stale source_date
+Each result includes `check_name`, `severity`, `failed_rows`, `business_risk`, and `recommendation`.
 
-Each result includes a check name, severity, failed row count, business risk, and recommendation.
+## Price Calibration Flowcharts
+
+Flowcharts are visible in the Streamlit app, README, and docs.
+
+- [Price Calibration Flow](docs/flowcharts/price_calibration_flow.md)
+- [RAROC Formula Flow](docs/flowcharts/raroc_formula_flow.md)
+
+```mermaid
+flowchart LR
+    Objective --> SyntheticPortfolio["Synthetic Portfolio"]
+    SyntheticPortfolio --> DataQualityGate["Data Quality Gate"]
+    DataQualityGate --> ProductEconomics["Product Economics"]
+    ProductEconomics --> RAROCCalculation["RAROC Calculation"]
+    RAROCCalculation --> PricingDecomposition["Pricing Decomposition"]
+    PricingDecomposition --> ScenarioSimulation["Scenario Simulation"]
+    ScenarioSimulation --> BeforeAfter["Before/After Comparison"]
+    BeforeAfter --> StakeholderMemo["Stakeholder Memo"]
+    StakeholderMemo --> Monitoring["Monitoring / Back-testing"]
+```
+
+These diagrams are educational and synthetic. They are not production workflows.
 
 ## Setup
 
@@ -124,6 +102,8 @@ python -m pip install -r requirements.txt
 python -m streamlit run app/streamlit_app.py
 ```
 
+The app includes tabs for Overview, Portfolio, Product Economics, RAROC Variants, Pricing Decomposition, Scenarios, Data Quality, Memo, Flowcharts, and Methodology Guide.
+
 ## Run Tests
 
 ```bash
@@ -134,75 +114,30 @@ python -m pytest -v
 
 ```bash
 python - <<'PY'
-from riva import (
-    SCENARIOS,
-    calculate_raroc,
-    compare_scenario,
-    generate_stakeholder_memo,
-    generate_synthetic_portfolio,
-    run_data_quality_checks,
-)
+from riva import generate_synthetic_portfolio, calculate_raroc
 
 portfolio = generate_synthetic_portfolio(rows=10, seed=123)
 result = calculate_raroc(portfolio)
-comparison = compare_scenario(portfolio, SCENARIOS["Agriculture +25 bps margin"])
-dq_summary = run_data_quality_checks(portfolio)
-memo = generate_stakeholder_memo(
-    "Agriculture +25 bps margin",
-    comparison,
-    dq_summary,
-)
 
 print("import_check=ok")
 print(f"portfolio_shape={portfolio.shape}")
-print(f"result_columns={list(result.columns)}")
+print(f"columns={list(result.columns)}")
 print(f"raroc_nulls={result['raroc'].isna().sum()}")
-print(f"memo_chars={len(memo)}")
 PY
 ```
 
-## Project Structure
+## Key Files
 
-```text
-riva-risk-lab/
-├── README.md
-├── requirements.txt
-├── app/
-│   └── streamlit_app.py
-├── docs/
-│   ├── ai_usage_policy.md
-│   ├── career_packaging.md
-│   ├── demo_walkthrough.md
-│   ├── phase_0_retrospective.md
-│   └── project_charter.md
-├── prompts/
-│   ├── codex_agent_prompt.md
-│   └── code_review_prompt.md
-├── riva/
-│   ├── __init__.py
-│   ├── dq_checks.py
-│   ├── memo_generator.py
-│   ├── raroc.py
-│   ├── scenarios.py
-│   └── synthetic_portfolio.py
-└── tests/
-    ├── test_dq_checks.py
-    ├── test_memo_generator.py
-    ├── test_raroc.py
-    └── test_scenarios.py
-```
+- `riva/synthetic_portfolio.py`: deterministic synthetic portfolio generator.
+- `riva/raroc.py`: product economics and RAROC calculations.
+- `riva/raroc_variants.py`: ex-ante, ex-post projected, and realized illustrative variants.
+- `riva/pricing_decomposition.py`: required price and pricing gap decomposition.
+- `riva/scenarios.py`: five public-safe scenarios.
+- `riva/dq_checks.py`: data-quality checks.
+- `riva/memo_generator.py`: public-safe memo generator.
+- `riva/flowcharts.py`: reusable Graphviz and Mermaid flowchart definitions.
+- `app/streamlit_app.py`: interactive Streamlit lab.
 
-## Field Meanings
+## Limitations
 
-- `client_id`: synthetic client identifier, never a real customer.
-- `sector`: synthetic sector used for segmentation and scenario analysis.
-- `product_type`: synthetic lending product category.
-- `ead`: exposure at default, the synthetic amount at risk if default occurs.
-- `pd`: probability of default, expressed as a decimal.
-- `lgd`: loss given default, expressed as a decimal.
-- `margin_bps`: annual lending margin in basis points.
-- `fee_income`: synthetic non-margin income.
-- `capital_allocated`: simplified synthetic capital assigned to the exposure.
-- `risk_band`: simple readable grouping derived from synthetic PD.
-- `source_date`: synthetic data snapshot date.
-- `data_quality_flag`: label that records the row as a synthetic educational record.
+RIVA uses simplified formulas, synthetic distributions, mechanical scenarios, and educational assumptions. It does not model customer behavior, real calibration, model validation, policy governance, approval decisions, production monitoring, investment advice, lending advice, or real portfolio steering.
