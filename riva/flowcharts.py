@@ -2,40 +2,34 @@
 
 PRICE_CALIBRATION_DOT = """
 digraph price_calibration_flow {
-    graph [rankdir=LR, bgcolor="transparent"];
-    node [shape=box, style="rounded,filled", fillcolor="#F8FAFC", color="#334155", fontname="Arial"];
-    edge [color="#64748B"];
-    objective [label="Objective"];
-    portfolio [label="Synthetic Portfolio"];
-    dq [label="Data Quality Gate"];
-    economics [label="Product Economics"];
-    raroc [label="RAROC Calculation"];
-    decomposition [label="Pricing Decomposition"];
-    scenario [label="Scenario Simulation"];
-    comparison [label="Before/After Comparison"];
-    memo [label="Stakeholder Memo"];
-    monitoring [label="Monitoring / Back-testing"];
-    objective -> portfolio -> dq -> economics -> raroc -> decomposition -> scenario -> comparison -> memo -> monitoring;
+    graph [rankdir=LR, bgcolor="transparent", pad="0.2", nodesep="0.35", ranksep="0.55"];
+    node [shape=box, style="rounded,filled", color="#CBD5E1", penwidth=1.4, fontname="Arial", fontsize=18, margin="0.18,0.12"];
+    edge [color="#64748B", arrowsize=0.75, penwidth=1.4];
+
+    portfolio [label="Objective\\n+ Synthetic Portfolio", fillcolor="#E0F2FE", color="#0369A1"];
+    guardrails [label="Public-safe Guardrails\\nSynthetic only\\nSimplified formulas\\nNot production", fillcolor="#ECFDF5", color="#0F766E"];
+    dq [label="Data Quality Gate\\nInput caveats", fillcolor="#FFFBEB", color="#B45309"];
+    analytics [label="Product Economics\\n+ RAROC Calculation\\n+ Pricing Decomposition", fillcolor="#F8FAFC"];
+    scenario [label="Scenario Simulation\\n+ Before / After", fillcolor="#F8FAFC"];
+    memo [label="Stakeholder Memo\\n+ Monitoring Discussion", fillcolor="#F8FAFC"];
+
+    portfolio -> guardrails -> dq -> analytics -> scenario -> memo;
 }
 """
 
 RAROC_FORMULA_DOT = """
 digraph raroc_formula_flow {
-    graph [rankdir=LR, bgcolor="transparent"];
-    node [shape=box, style="rounded,filled", fillcolor="#F8FAFC", color="#334155", fontname="Arial"];
-    edge [color="#64748B"];
-    revenue [label="Revenue Components"];
-    income [label="Total Income"];
-    funding [label="Funding Cost"];
-    operating [label="Operating Cost"];
-    el [label="Expected Loss"];
-    tax [label="Tax"];
-    rar [label="Risk-Adjusted Return"];
-    capital [label="Capital Required"];
-    raroc [label="RAROC"];
-    required [label="Required Price"];
-    gap [label="Pricing Gap"];
-    revenue -> income -> funding -> operating -> el -> tax -> rar -> capital -> raroc -> required -> gap;
+    graph [rankdir=LR, bgcolor="transparent", pad="0.2", nodesep="0.35", ranksep="0.55"];
+    node [shape=box, style="rounded,filled", color="#CBD5E1", penwidth=1.4, fontname="Arial", fontsize=18, margin="0.18,0.12"];
+    edge [color="#64748B", arrowsize=0.75, penwidth=1.4];
+
+    income [label="Revenue Components\\n+ Total Income", fillcolor="#ECFDF5", color="#0F766E"];
+    costs [label="Funding Cost\\n+ Operating Cost\\n+ Expected Loss", fillcolor="#FFFBEB", color="#B45309"];
+    return [label="Tax Cost\\n+ Risk-adjusted Return", fillcolor="#E0F2FE", color="#0369A1"];
+    capital [label="Capital Required\\n+ RAROC", fillcolor="#F8FAFC"];
+    pricing [label="Required Price\\n+ Pricing Gap", fillcolor="#F8FAFC"];
+
+    income -> costs -> return -> capital -> pricing;
 }
 """
 
