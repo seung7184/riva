@@ -1,20 +1,32 @@
-# RIVA - Synthetic Risk Pricing Lab
+# RIVA · Synthetic credit pricing lab
 
-**RIVA** means **Risk-adjusted Value Analytics**.
+How much does a loan need to earn to cover funding, operating costs, expected credit losses and the return required on capital? RIVA explores that question across term loans, revolving credit lines and guarantees. The Python calculations can be inspected directly or explored in Streamlit.
 
-App title: **RIVA — Synthetic Risk Pricing Lab**
+## Worked example
 
-RIVA is a public-safe learning lab for simplified RAROC and price-calibration analytics. It generates a synthetic credit portfolio, calculates product-level economics, compares RAROC variants, decomposes required price, runs scenarios, checks data quality, renders flowcharts, and drafts a generic stakeholder memo.
+Raise the funds transfer price (FTP) by 50 basis points across 100 synthetic exposures while holding booked prices and credit assumptions fixed.
 
-## Important Disclaimer
+| Metric | Base case | Higher FTP |
+| --- | ---: | ---: |
+| Mean exposure-level RAROC | −2.45% | −7.02% |
+| Mean booked price less required price | −165.83 bps | −215.83 bps |
+| Exposure below the 10% RAROC hurdle, in millions of model currency units | 49.74 | 53.12 |
 
-RIVA is a synthetic educational simulator. Formulas are simplified. It is not investment advice. It is not lending advice. It is not a bank production model. It is not based on real bank data. It is not based on employer data. It is not based on proprietary assumptions. Outputs are illustrative and not decisioning tools.
+The average pricing shortfall widens by 50 bps. Expected loss stays constant because the shock changes the cost of funding. The mean RAROC gives each row equal weight. A portfolio return calculated from total earnings and total capital can differ.
 
-## Why This Upgrade Exists
+After installing the [requirements](requirements.txt), run from the repository root:
 
-The project was upgraded from a simple synthetic RAROC demo into a more detailed public-safe price-calibration learning lab. The methodology base is `docs/source_raroc_public_educational_guide.md`, summarized for RIVA in `docs/raroc_methodology_public.md`.
+```python
+from riva import apply_ftp_funding_cost_shock, compare_scenario, generate_synthetic_portfolio
 
-## Methodology Summary
+book = generate_synthetic_portfolio(rows=100, seed=42)
+comparison = compare_scenario(book, apply_ftp_funding_cost_shock)
+print(comparison.loc[["average_raroc", "average_pricing_gap_bps", "below_hurdle_exposure"]])
+```
+
+[Scenario code](riva/scenarios.py) · [Tests](tests/test_scenarios.py) · [Methodology and assumptions](docs/raroc_methodology_public.md)
+
+## Methodology
 
 RIVA uses this simplified RAROC structure:
 
@@ -72,21 +84,6 @@ Flowcharts are visible in the Streamlit app, README, and docs.
 
 - [Price Calibration Flow](docs/flowcharts/price_calibration_flow.md)
 - [RAROC Formula Flow](docs/flowcharts/raroc_formula_flow.md)
-
-```mermaid
-flowchart LR
-    Objective --> SyntheticPortfolio["Synthetic Portfolio"]
-    SyntheticPortfolio --> DataQualityGate["Data Quality Gate"]
-    DataQualityGate --> ProductEconomics["Product Economics"]
-    ProductEconomics --> RAROCCalculation["RAROC Calculation"]
-    RAROCCalculation --> PricingDecomposition["Pricing Decomposition"]
-    PricingDecomposition --> ScenarioSimulation["Scenario Simulation"]
-    ScenarioSimulation --> BeforeAfter["Before/After Comparison"]
-    BeforeAfter --> StakeholderMemo["Stakeholder Memo"]
-    StakeholderMemo --> Monitoring["Monitoring / Back-testing"]
-```
-
-These diagrams are educational and synthetic. They are not production workflows.
 
 ## Setup
 
