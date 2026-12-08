@@ -34,6 +34,8 @@ The [technical case study](docs/technical_case_study.md) compares all five imple
 
 The [SQL reconciliation and funding sensitivity example](docs/portfolio_reconciliation.md) checks selected row-level financial identities, ties product totals to the portfolio and reproduces the two return measures across five FTP increases.
 
+A separate [credit risk modelling experiment](research/credit_risk_modeling/README.md) demonstrates a synthetic 12-month PD baseline, chronological validation, probability recalibration and drift analysis. It does not replace the existing pricing model.
+
 ## How it works
 
 - [Synthetic portfolio](riva/synthetic_portfolio.py): generates exposure, product, sector, PD, LGD, fee, cost and capital inputs from a fixed seed.
