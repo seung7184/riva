@@ -1,106 +1,67 @@
-# RIVA Public RAROC Methodology
+# RAROC methodology
 
-## Purpose
+RIVA is an independent educational simulator. Its synthetic exposures and assumptions are not calibrated to real credit portfolios or a production decisioning model.
 
-RIVA is a synthetic educational simulator for learning simplified RAROC and price-calibration mechanics. It is not investment advice, not lending advice, not a bank production model, not based on real bank data, not based on employer data, not based on proprietary assumptions, and outputs are illustrative rather than decisioning tools.
+## Inputs and units
 
-## Public-safety note
+Amounts are in model currency units. PD (probability of default), LGD (loss given default), tax and target RAROC are decimals. Funding, operating and pricing rates are in basis points (bps; 1 bp = 0.0001). Outstanding is drawn exposure, limit is committed exposure, and headroom is limit less outstanding. The generator supplies current EAD (exposure at default) and a separate one-year EAD proxy, `ead_1y`. The income and cost calculations are simplified period measures; no separate cash-flow schedule or discounting is applied.
 
-All data is generated synthetically. Formulas are simplified and methodology-general. The project avoids employer names, internal model names, confidential terminology, private assumptions, real customers, and production claims.
+| Component | Term loan | Revolving credit line | Guarantee |
+| --- | --- | --- | --- |
+| Cost and pricing exposure base | Outstanding | One-year EAD | One-year EAD |
+| Spread income | Outstanding × margin bps / 10,000 | Outstanding × margin bps / 10,000 | 0 |
+| Commitment fee | 0 | Headroom × commitment fee bps / 10,000 | 0 |
+| Guarantee fee | 0 | 0 | Limit × guarantee fee bps / 10,000 |
 
-## Core RAROC formula
+All products may also receive explicit fee income, credit fee on one-year EAD and cross-sell income. See the [synthetic inputs](../riva/synthetic_portfolio.py) and [calculation code](../riva/raroc.py).
 
-```text
-RAROC = Risk-Adjusted Return / Capital Required
-Risk-Adjusted Return = Total Income - Funding Cost - Operating Cost - Expected Loss - Tax Cost
-```
-
-## Revenue components
-
-RIVA separates spread income, explicit fee income, credit fee income, commitment fee income, guarantee fee income, and cross-sell income. Product type determines which income sources are meaningful.
-
-## Funding cost
-
-Funding cost is calculated as:
+## Return and capital
 
 ```text
-Funding Cost = Exposure Base x FTP bps / 10000
+Credit fee income = EAD_1Y × credit fee bps / 10,000
+Total income = spread + explicit fees + credit fees + commitment fees
+             + guarantee fees + cross-sell income
+Funding cost = exposure base × FTP bps / 10,000
+Operating cost = exposure base × operating cost bps / 10,000
+Expected loss = PD × LGD × EAD_1Y
+Pre-tax return = total income − funding cost − operating cost − expected loss
+Tax cost = max(pre-tax return, 0) × tax rate
+Risk-adjusted return = pre-tax return − tax cost
+Capital required = pricing capital × capital scaling factor
+RAROC = risk-adjusted return / capital required
 ```
 
-The exposure base is outstanding for term loans and one-year expected EAD for revolving credit lines and guarantees.
+FTP denotes funds transfer pricing. Taxes are not credited on losses. Capital is an illustrative proxy, not a regulatory or economic capital model. Expected RAROC is undefined (NaN) for non-positive or missing capital.
 
-## Operating cost
-
-Operating cost is calculated as:
-
-```text
-Operating Cost = Exposure Base x Operating Cost bps / 10000
-```
-
-## Expected loss
-
-Expected loss is calculated as:
-
-```text
-Expected Loss = PD x LGD x EAD_1Y
-```
-
-## Taxes
-
-Tax cost is applied only to positive pre-tax return:
-
-```text
-Tax Cost = max(Pre-Tax Return, 0) x Tax Rate
-```
-
-This avoids modeling tax credits on losses in the educational simulator.
-
-## Capital required
-
-Capital required is calculated as:
-
-```text
-Capital Required = Pricing Capital x Capital Scaling Factor
-```
-
-If capital required is zero or missing, RIVA returns `NaN` for RAROC and lets data-quality checks flag the row.
-
-## RAROC variants
-
-Ex-ante RAROC uses expected synthetic inputs at pricing time. Ex-post projected RAROC applies updated synthetic assumptions such as PD, LGD, FTP, OpEx, or utilization changes. Realized RAROC uses synthetic realized fields if present; otherwise it generates illustrative synthetic realized fields.
+Ex-ante RAROC uses original inputs. Ex-post projected RAROC updates selected assumptions mechanically. The [realized variant](../riva/raroc_variants.py) accepts synthetic realized fields or uses deterministic illustrative values; it is not an observed outcome or an empirical back-test. Check the realized capital denominator before interpreting that variant: a return on zero, negative or missing realized capital has no meaningful interpretation.
 
 ## Pricing decomposition
 
-RIVA decomposes required price into:
+For a positive exposure base, the calculation in [pricing_decomposition.py](../riva/pricing_decomposition.py) is:
 
 ```text
-Required Price bps = Funding Component + Operating Component + Risk Component + Capital Return Component
-Pricing Gap bps = Booked Price bps - Required Price bps
+Risk component (bps) = expected loss / exposure base × 10,000
+Capital-return component (bps) = target RAROC × capital required / exposure base × 10,000
+Required price (bps) = FTP bps + operating cost bps + risk component + capital-return component
+Fee-equivalent price (bps) = total fee income / exposure base × 10,000
+Booked price (bps) = booked margin bps + fee-equivalent price
+Pricing gap (bps) = booked price − required price
 ```
 
-The gap is an educational comparison, not a recommendation or approval tool.
+This is a simplified comparison, not an inverse solution for the after-tax RAROC target. The required-price capital component has no tax gross-up. Booked margin can differ from the margin used in spread income; fee-equivalent price uses the exposure base rather than the spread base; cross-sell income is not included in booked price. A zero gap therefore need not imply that target RAROC is achieved. Zero exposure denominators produce missing basis-point outputs.
 
-## Product-specific treatment
+## Aggregation and scenarios
 
-Term loans earn spread on outstanding and use outstanding as the cost exposure base. Revolving credit lines earn spread on outstanding plus commitment fees on headroom and use `EAD_1Y` as the cost exposure base. Guarantees are primarily fee-based and use `EAD_1Y` as the cost exposure base.
+The scenario comparison reports arithmetic mean exposure-level RAROC and arithmetic mean pricing gap, plus sums of financial amounts. Exposure below the hurdle is the sum of the cost/pricing exposure base for rows with RAROC below the scenario hurdle (10% by default); undefined RAROC is not counted as below the hurdle. This differs from a capital-weighted portfolio return (sum of risk-adjusted return divided by sum of required capital for a portfolio with valid inputs).
 
-## Monitoring and back-testing
+The pricing summary separately calculates exposure-weighted booked and required prices, with missing price values filled with zero by the current implementation. Interpret these summaries with the data-quality results; they do not provide a complete reconciliation policy for incomplete inputs.
 
-RIVA includes scenario comparison and RAROC variants to show how assumptions can be refreshed and compared over time. Monitoring is educational and synthetic; it does not validate real portfolios.
+The scenario functions change selected synthetic assumptions and recalculate metrics. They do not model borrower response, repricing feasibility or observed losses. The low-RAROC uplift uses exposure-level targets, which need not equal the fixed reporting hurdle.
+
+## Data quality and validation
+
+[Data-quality checks](../riva/dq_checks.py) report issues such as missing PD or LGD, invalid capital, duplicate client identifiers, negative balances and inconsistent headroom. The Streamlit app displays the results; the checks do not stop all downstream calculations. The supplied test fixtures cover calculation components, product differences, scenarios and selected data-quality rules. See the [technical case study](technical_case_study.md) for a worked financial example and reproduction commands.
 
 ## Limitations
 
-RIVA uses simple distributions, fixed formulas, simplified costs, illustrative taxes, and mechanical scenarios. It does not model customer behavior, governance, validation, real calibration, approval policy, market constraints, or production controls.
-
-## Glossary
-
-- `PD`: probability of default.
-- `LGD`: loss given default.
-- `EAD_1Y`: one-year expected exposure at default.
-- `FTP`: funds transfer pricing rate.
-- `OpEx`: operating cost.
-- `Pricing Capital`: synthetic capital proxy.
-- `Capital Scaling Factor`: educational translation factor.
-- `RAROC Target`: simplified target return threshold.
-- `Required Price`: simplified price needed to cover cost, expected loss, and target capital return.
-- `Pricing Gap`: booked synthetic price less required synthetic price.
+The model uses simple synthetic distributions, fixed formulas, illustrative tax treatment, mechanical shocks and a capital proxy. It does not estimate PD or LGD, validate a real portfolio, implement production pricing controls or simulate regulatory requirements.

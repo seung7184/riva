@@ -1,26 +1,17 @@
-# Price Calibration Flow
-
-## Public-safety note
-
-RIVA is a synthetic educational simulator. Formulas are simplified. It is not investment advice, not lending advice, not a bank production model, not based on real bank data, not based on employer data, not based on proprietary assumptions, and outputs are illustrative rather than decisioning tools.
+# Portfolio analysis workflow
 
 ```mermaid
-flowchart LR
-    Objective --> SyntheticPortfolio["Synthetic Portfolio"]
-    SyntheticPortfolio --> DataQualityGate["Data Quality Gate"]
-    DataQualityGate --> ProductEconomics["Product Economics"]
-    ProductEconomics --> RAROCCalculation["RAROC Calculation"]
-    RAROCCalculation --> PricingDecomposition["Pricing Decomposition"]
-    PricingDecomposition --> ScenarioSimulation["Scenario Simulation"]
-    ScenarioSimulation --> BeforeAfter["Before/After Comparison"]
-    BeforeAfter --> StakeholderMemo["Stakeholder Memo"]
-    StakeholderMemo --> Monitoring["Monitoring / Back-testing"]
+flowchart TD
+    P["Filtered synthetic portfolio"] --> A["Product economics, RAROC and pricing decomposition"]
+    P --> D["Advisory data quality checks"]
+    P --> S["Scenario simulation and before/after comparison"]
+    A --> O["Tables and charts"]
+    D --> O
+    S --> O
+    D --> M["Stakeholder memo"]
+    S --> M
 ```
 
-## Explanation
+The [Streamlit app](../../app/streamlit_app.py) filters the generated portfolio by sector and product. Financial calculations and scenario comparison run independently of [data-quality checks](../../riva/dq_checks.py). The checks flag input caveats rather than act as a blocking validation gate. The [memo generator](../../riva/memo_generator.py) consumes the scenario comparison and quality summary.
 
-The flow starts with a learning objective, generates a synthetic portfolio, checks data quality, calculates product economics and RAROC, decomposes required price, simulates a scenario, compares before and after outputs, drafts a stakeholder memo, and frames monitoring or back-testing questions.
-
-## Limitations
-
-This flow is a simplified educational workflow. It is not a production approval process, not a model validation workflow, and not based on confidential or real bank data.
+See the [technical case study](../technical_case_study.md) for the numerical example and [methodology](../raroc_methodology_public.md) for the assumptions.
