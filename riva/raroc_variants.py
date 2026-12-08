@@ -64,6 +64,8 @@ def calculate_realized_raroc(portfolio: pd.DataFrame) -> pd.DataFrame:
     result["tax_cost"] = result["pre_tax_return"].clip(lower=0) * result["tax_rate"]
     result["risk_adjusted_return"] = result["pre_tax_return"] - result["tax_cost"]
     valid_capital = result["realized_capital_required"] > 0
+    # Do not retain ex-ante RAROC when realized capital is invalid.
+    result["raroc"] = float("nan")
     result.loc[valid_capital, "raroc"] = (
         result.loc[valid_capital, "risk_adjusted_return"]
         / result.loc[valid_capital, "realized_capital_required"]

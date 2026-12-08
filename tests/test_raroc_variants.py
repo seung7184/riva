@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from riva.raroc_variants import (
     calculate_ex_ante_raroc,
@@ -45,3 +46,16 @@ def test_raroc_variants_label_educational_variant_outputs():
     assert realized.loc[0, "raroc_variant"] == "Realized illustrative"
     assert ex_post.loc[0, "pd"] > ex_ante.loc[0, "pd"]
     assert "realized_loss" in realized.columns
+
+
+def test_realized_raroc_does_not_reuse_expected_return_for_invalid_capital():
+    portfolio = pd.concat([_portfolio()] * 4, ignore_index=True)
+    portfolio["realized_capital_required"] = [0.0, -1.0, float("nan"), 200_000.0]
+
+    expected = calculate_ex_ante_raroc(portfolio)
+    realized = calculate_realized_raroc(portfolio)
+
+    assert (expected["raroc"] == 0.02625).all()
+    assert realized.loc[:2, "raroc"].isna().all()
+    assert realized.loc[3, "risk_adjusted_return"] == pytest.approx(1_957.5)
+    assert realized.loc[3, "raroc"] == pytest.approx(1_957.5 / 200_000)
