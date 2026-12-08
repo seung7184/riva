@@ -32,6 +32,8 @@ print(comparison.loc["risk_adjusted_return"] / comparison.loc["capital_required"
 
 The [technical case study](docs/technical_case_study.md) compares all five implemented scenarios and explains the reconciliation behind this example.
 
+The [SQL reconciliation and funding sensitivity example](docs/portfolio_reconciliation.md) checks selected row-level financial identities, ties product totals to the portfolio and reproduces the two return measures across five FTP increases.
+
 ## How it works
 
 - [Synthetic portfolio](riva/synthetic_portfolio.py): generates exposure, product, sector, PD, LGD, fee, cost and capital inputs from a fixed seed.
