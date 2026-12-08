@@ -1,27 +1,20 @@
-# RAROC Formula Flow
-
-## Public-safety note
-
-RIVA is a synthetic educational simulator. Formulas are simplified. It is not investment advice, not lending advice, not a bank production model, not based on real bank data, not based on employer data, not based on proprietary assumptions, and outputs are illustrative rather than decisioning tools.
+# Return and pricing calculations
 
 ```mermaid
-flowchart LR
-    RevenueComponents["Revenue Components"] --> TotalIncome["Total Income"]
-    TotalIncome --> FundingCost["Funding Cost"]
-    FundingCost --> OperatingCost["Operating Cost"]
-    OperatingCost --> ExpectedLoss["Expected Loss"]
-    ExpectedLoss --> Tax
-    Tax --> RiskAdjustedReturn["Risk-Adjusted Return"]
-    RiskAdjustedReturn --> CapitalRequired["Capital Required"]
-    CapitalRequired --> RAROC
-    RAROC --> RequiredPrice["Required Price"]
-    RequiredPrice --> PricingGap["Pricing Gap"]
+flowchart TD
+    I["Total income"] --> R["Pre-tax return less tax"]
+    C["Funding, operating costs and expected loss"] --> R
+    R --> E["RAROC = return / capital"]
+    K["Capital required"] --> E
+    C --> P["Simplified required price"]
+    K --> P
+    T["Target return rate"] --> P
+    X["Pricing exposure base"] --> P
+    X --> B["Booked margin plus fee equivalent"]
+    B --> G["Pricing gap = booked - required"]
+    P --> G
 ```
 
-## Explanation
+RAROC divides the after-tax risk-adjusted return by required capital. Required price is a separate cost, risk and target-return decomposition using the pricing exposure base. It is not calculated by inverting the achieved RAROC. The price gap compares booked and simplified required prices.
 
-The formula flow shows how product revenue becomes total income, then funding cost, operating cost, expected loss, and tax reduce return. Capital required converts risk-adjusted return into RAROC, and the target return feeds the simplified required price and pricing gap.
-
-## Limitations
-
-The formula is intentionally simplified for public education. It does not include institution-specific tax treatment, capital model design, policy overlays, approval governance, market constraints, or production decisioning.
+See [RAROC](../../riva/raroc.py), [pricing decomposition](../../riva/pricing_decomposition.py) and the [methodology notes](../raroc_methodology_public.md) for the exact formulas.

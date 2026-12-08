@@ -1,20 +1,25 @@
 # RIVA
 
-I built RIVA to work through credit pricing on a portfolio I could share. It uses synthetic term loans, revolving credit lines and guarantees. The model calculates what each exposure earns after funding costs, operating costs, expected loss and tax, then divides that return by the capital required. All data and assumptions are illustrative.
+RIVA is an independent credit portfolio analytics project using synthetic term loans, revolving credit lines and guarantees. I built it to examine how product economics, funding costs and credit risk affect risk-adjusted returns and pricing.
+
+The calculations are implemented in Python with Pandas and NumPy, separately from the Streamlit interface. All exposures and assumptions are illustrative.
 
 ## Worked example
 
-I raised the funding rate by 50 basis points on 100 exposures and kept their booked prices fixed.
+What happens to a credit portfolio if funding costs rise by 50 basis points while booked prices stay fixed?
+
+With 100 synthetic exposures and seed 42, the model produces:
 
 | Metric | Base case | Higher FTP |
 | --- | ---: | ---: |
 | Mean exposure-level RAROC | −2.45% | −7.02% |
+| Total risk-adjusted return / total capital | −4.67% | −9.00% |
 | Mean booked price less required price | −165.83 bps | −215.83 bps |
-| Exposure below the 10% RAROC hurdle, in millions of model currency units | 49.74 | 53.12 |
+| Exposure below the 10% RAROC hurdle (millions) | 49.74 | 53.12 |
 
-Another 3.37 million in exposure falls below the 10% hurdle. Expected loss stays the same because the credit assumptions stay the same. The RAROC shown here is a simple average across exposures.
+Amounts are in model currency units. Expected loss is unchanged because PD, LGD and exposure assumptions are unchanged. The arithmetic mean of exposure-level RAROC is different from the ratio of total risk-adjusted return to total capital.
 
-To reproduce the table, install the [requirements](requirements.txt) and run this from the repository root. RAROC is returned as a decimal and exposure in model currency units.
+Run the example from the repository root after installing the requirements:
 
 ```python
 from riva import apply_ftp_funding_cost_shock, compare_scenario, generate_synthetic_portfolio
@@ -22,15 +27,20 @@ from riva import apply_ftp_funding_cost_shock, compare_scenario, generate_synthe
 book = generate_synthetic_portfolio(rows=100, seed=42)
 comparison = compare_scenario(book, apply_ftp_funding_cost_shock)
 print(comparison.loc[["average_raroc", "average_pricing_gap_bps", "below_hurdle_exposure"]])
+print(comparison.loc["risk_adjusted_return"] / comparison.loc["capital_required"])
 ```
 
-[Scenario code](riva/scenarios.py) · [Tests](tests/test_scenarios.py) · [Methodology and assumptions](docs/raroc_methodology_public.md)
+The [technical case study](docs/technical_case_study.md) compares all five implemented scenarios and explains the reconciliation behind this example.
 
-## How pricing works
+## How it works
 
-A term loan earns a spread on the outstanding balance. A revolving line can also earn a commitment fee on the undrawn amount. For a guarantee, the fee is charged on the limit. The [pricing calculation](riva/pricing_decomposition.py) uses those differences to compare the booked price with the price required to cover costs and earn the target return.
+- [Synthetic portfolio](riva/synthetic_portfolio.py): generates exposure, product, sector, PD, LGD, fee, cost and capital inputs from a fixed seed.
+- [RAROC](riva/raroc.py): calculates income, funding and operating costs, expected loss, illustrative tax and capital.
+- [Pricing decomposition](riva/pricing_decomposition.py): compares booked price with a simplified required-price measure.
+- [Scenarios](riva/scenarios.py): changes selected inputs and compares the resulting portfolio metrics.
+- [Data quality](riva/dq_checks.py): flags incomplete or inconsistent inputs for review without blocking the calculation.
 
-The [data checks](riva/dq_checks.py) flag inputs that can distort the comparison, including a limit below the drawn balance and a missing probability of default. The [methodology notes](docs/raroc_methodology_public.md) cover the assumptions behind each calculation.
+[Methodology and assumptions](docs/raroc_methodology_public.md) · [Workflow diagram](docs/flowcharts/price_calibration_flow.md) · [Return and pricing diagram](docs/flowcharts/raroc_formula_flow.md)
 
 ## Run locally
 
@@ -38,6 +48,12 @@ The [data checks](riva/dq_checks.py) flag inputs that can distort the comparison
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pytest
+python -m pytest -q tests
 python -m streamlit run app/streamlit_app.py
 ```
+
+The [tests](tests) cover hand-calculated financial components, product-specific income, pricing decomposition, scenario changes, data-quality rules and reporting. The scenario example was reproduced with Python 3.13.5, NumPy 2.3.5 and pandas 2.2.3. Dependencies are not fully pinned; a fixed seed does not guarantee identical results across all future library versions.
+
+## Scope and limitations
+
+The required price is a simplified comparison, not an exact inverse solution for after-tax RAROC. The data-quality checks are advisory, the capital input is a proxy, and the realized return view is illustrative rather than an empirical back-test. The project does not estimate PD or LGD, optimize a real portfolio or implement production pricing and approval controls.
