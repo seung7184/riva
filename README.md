@@ -4,7 +4,11 @@ RIVA is an independent credit portfolio analytics project using synthetic term l
 
 The calculations are implemented in Python with Pandas and NumPy, separately from the Streamlit interface. All exposures and assumptions are illustrative.
 
-## Worked example
+## Financial analytics
+
+[Methodology and assumptions](docs/raroc_methodology_public.md) · [Technical case study](docs/technical_case_study.md)
+
+### Worked example
 
 What happens to a credit portfolio if funding costs rise by 50 basis points while booked prices stay fixed?
 
@@ -32,9 +36,13 @@ print(comparison.loc["risk_adjusted_return"] / comparison.loc["capital_required"
 
 The [technical case study](docs/technical_case_study.md) compares all five implemented scenarios and explains the reconciliation behind this example.
 
-The [SQL reconciliation and funding sensitivity example](docs/portfolio_reconciliation.md) checks selected row-level financial identities, ties product totals to the portfolio and reproduces the two return measures across five FTP increases.
+## Data engineering and reconciliation
 
-A separate [credit risk modelling experiment](research/credit_risk_modeling/README.md) demonstrates a synthetic 12-month PD baseline, chronological validation, probability recalibration and drift analysis. It does not replace the existing pricing model.
+The [SQL reconciliation and funding sensitivity example](docs/portfolio_reconciliation.md) validates a synthetic snapshot contract, checks selected row-level financial identities, ties product totals to the portfolio and generates reproducible CSV and SVG reports across five FTP increases.
+
+## Statistical modelling research
+
+A separate [credit risk modelling experiment](research/credit_risk_modeling/README.md) uses logistic regression, chronological validation with an explicit label-maturity convention, probability recalibration and feature/score stability analysis. [Executed results](research/credit_risk_modeling/outputs/metrics.json) and [ROC and calibration chart](research/credit_risk_modeling/outputs/validation.svg) are available. This standalone educational experiment is not integrated into the Streamlit app or used as a pricing input.
 
 ## How it works
 
@@ -60,4 +68,4 @@ The [tests](tests) cover hand-calculated financial components, product-specific 
 
 ## Scope and limitations
 
-The required price is a simplified comparison, not an exact inverse solution for after-tax RAROC. The data-quality checks are advisory, the capital input is a proxy, and the realized return view is illustrative rather than an empirical back-test. The project does not estimate PD or LGD, optimize a real portfolio or implement production pricing and approval controls.
+The required price is a simplified comparison, not an exact inverse solution for after-tax RAROC. The data-quality checks are advisory, the capital input is a proxy, and the realized return view is illustrative rather than an empirical back-test. The pricing engine takes supplied PD and LGD inputs; the standalone PD experiment uses invented defaults and provides no empirical or regulatory validation. Neither component optimizes a real portfolio or implements production pricing and approval controls.

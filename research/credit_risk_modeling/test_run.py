@@ -75,3 +75,31 @@ def test_published_metrics_reproduce():
         assert report['test'][name] == pytest.approx(published['test'][name], rel=1e-6, abs=1e-8)
     assert report['intercept_offset'] == pytest.approx(published['intercept_offset'], rel=1e-6)
     assert report['raw_score_psi_train_to_test'] == pytest.approx(published['raw_score_psi_train_to_test'], rel=1e-6)
+
+
+@pytest.mark.parametrize('year', [2019, 2021])
+def test_mature_horizon_still_rejects_late_labels(year):
+    frame = generate(rows_per_year=500)
+    index = frame.index[frame.observation_date.dt.year == year][0]
+    late = frame.loc[index, 'observation_date'] + pd.Timedelta(days=1)
+    frame.loc[index, ['observation_date', 'feature_as_of']] = late
+    frame.loc[index, 'label_available_date'] = late + pd.DateOffset(years=1)
+    with pytest.raises(ValueError, match='Labels are not mature at next stage'):
+        split(frame)
+
+
+def test_validation_changes_cannot_refit_preprocessing_or_model():
+    parts = split(generate(rows_per_year=500))
+    original, offset = fit(parts)
+    validation = parts['validation']
+    validation.loc[:, 'log_coverage'] = 50.0
+    validation.loc[:, 'default_12m'] = 1 - validation.default_12m
+    updated, new_offset = fit(parts)
+    assert new_offset != pytest.approx(offset)
+    for name, attr in [('simpleimputer', 'statistics_'),
+                       ('standardscaler', 'mean_'),
+                       ('standardscaler', 'scale_'),
+                       ('logisticregression', 'coef_'),
+                       ('logisticregression', 'intercept_')]:
+        np.testing.assert_array_equal(getattr(original.named_steps[name], attr),
+                                      getattr(updated.named_steps[name], attr))
